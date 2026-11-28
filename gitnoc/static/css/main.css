@@ -174,3 +174,19 @@ th.num { font-family: var(--font-sans); font-size: var(--text-th-size); }
 .settings-card { max-width: 720px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-4); }
 .settings-card label { display: block; font-weight: 600; color: var(--color-text-body); margin-bottom: var(--space-1); }
 .settings-card .form-group { margin-bottom: var(--space-3); }
+
+/* Metrics */
+.metrics-leaderboards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+.metrics-section-label { grid-column: 1 / -1; margin: 0; font-size: var(--text-body-size); line-height: var(--text-body-line); font-weight: 400; }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.leaderboard-card, .metrics-repositories { overflow-x: auto; }
+.card > .table { border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+.leaderboard-card caption { padding: var(--space-4); color: var(--color-text-body); font-size: var(--text-th-size); line-height: var(--text-th-line); font-weight: var(--text-th-weight); letter-spacing: var(--text-th-tracking); text-transform: uppercase; border-bottom: 1px solid var(--color-border); }
+.leaderboard-card .table > thead:first-of-type > tr > th { border-radius: 0; }
+.leaderboard-card .table > tbody > tr > td.mono { white-space: normal; overflow-wrap: anywhere; }
+.metrics-tabs { padding-top: var(--space-6); }
+.metrics-tabs h2 { margin: 0 0 var(--space-4); }
+.metrics-punchcard { padding: var(--space-4); overflow-x: auto; }
+@media (max-width: 991px) {
+  .metrics-leaderboards { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}
