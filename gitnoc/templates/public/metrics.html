@@ -1,25 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
     <h1>Metrics</h1>
-    <div class="row">
-        <h2>Leaderboard
+    <section class="metrics-leaderboards" aria-labelledby="leaderboard-heading">
+        <h2 id="leaderboard-heading" class="metrics-section-label">Leaderboard
             <small>(past 21 days, by net change)</small>
         </h2>
-        <hr>
-        <div class="col-lg-4">
-            <h3>Top Committers</h3>
-            <table class="table table-bordered">
+        <div class="card leaderboard-card">
+            <table class="table">
+                <caption>Top Committers</caption>
                 <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Committer</th>
-                    <th class="num">Net Change</th>
+                    <th scope="col">#</th>
+                    <th scope="col">Committer</th>
+                    <th scope="col" class="num">Net Change</th>
                 </tr>
                 </thead>
                 <tbody>
                 {% for x in leaderboard.top_committers %}
                     <tr>
-                        <td>{{ x.rank }}</td>
+                        <td class="num">{{ x.rank }}</td>
                         <td class="mono">{{ x.label }}</td>
                         <td class="num">{{ x.net }}</td>
                     </tr>
@@ -31,20 +30,20 @@
                 </tbody>
             </table>
         </div>
-        <div class="col-lg-4">
-            <h3>Top Extensions</h3>
-            <table class="table table-bordered">
+        <div class="card leaderboard-card">
+            <table class="table">
+                <caption>Top Extensions</caption>
                 <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Extension</th>
-                    <th class="num">Net Change</th>
+                    <th scope="col">#</th>
+                    <th scope="col">Extension</th>
+                    <th scope="col" class="num">Net Change</th>
                 </tr>
                 </thead>
                 <tbody>
                 {% for x in leaderboard.top_extensions %}
                     <tr>
-                        <td>{{ x.rank }}</td>
+                        <td class="num">{{ x.rank }}</td>
                         <td class="mono">*.{{ x.label }}</td>
                         <td class="num">{{ x.net }}</td>
                     </tr>
@@ -56,20 +55,20 @@
                 </tbody>
             </table>
         </div>
-        <div class="col-lg-4">
-            <h3>Top Repositories</h3>
-            <table class="table table-bordered">
+        <div class="card leaderboard-card">
+            <table class="table">
+                <caption>Top Repositories</caption>
                 <thead>
                 <tr>
-                    <th>#</th>
-                    <th>Repository</th>
-                    <th class="num">Net Change</th>
+                    <th scope="col">#</th>
+                    <th scope="col">Repository</th>
+                    <th scope="col" class="num">Net Change</th>
                 </tr>
                 </thead>
                 <tbody>
                 {% for x in leaderboard.top_repositories %}
                     <tr>
-                        <td>{{ x.rank }}</td>
+                        <td class="num">{{ x.rank }}</td>
                         <td class="mono">{{ x.label }}</td>
                         <td class="num">{{ x.net }}</td>
                     </tr>
@@ -81,59 +80,44 @@
                 </tbody>
             </table>
         </div>
-    </div>
-
+    </section>
 
     <!-- Nav tabs -->
     <ul class="nav nav-tabs" role="tablist">
-        <li class="active"><a href="#details" role="tab" data-toggle="tab">Details</a></li>
-        <li><a href="#punchcard" role="tab" data-toggle="tab">Punchcard</a></li>
+        <li role="presentation" class="active"><a id="details-tab" aria-controls="details" aria-expanded="true" href="#details" role="tab" data-toggle="tab">Details</a></li>
+        <li role="presentation"><a id="punchcard-tab" aria-controls="punchcard" aria-expanded="false" href="#punchcard" role="tab" data-toggle="tab">Punchcard</a></li>
     </ul>
-    <!-- Tab panes -->
-    <div class="tab-content">
-        <div class="tab-pane active" id="details">
-            <div class="row">
-                <hr>
-                <div class="container">
-                    <h2>Repository Details</h2>
-                    <table class="table table-bordered">
-                        <thead>
+    <div class="tab-content metrics-tabs">
+        <div class="tab-pane active" id="details" role="tabpanel" aria-labelledby="details-tab">
+            <h2>Repository Details</h2>
+            <div class="card metrics-repositories">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Repository Name</th>
+                        <th scope="col" class="text-right">Details</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for x in repo_names %}
                         <tr>
-                            <th>Repository Name</th>
-                            <th>Details</th>
+                            <td class="mono">{{ x }}</td>
+                            <td class="text-right"><a class="btn btn-md btn-secondary"
+                                   href="{{ url_for('metrics.repo_details', repo_name=x) }}">details</a></td>
                         </tr>
-                        </thead>
-                        <tbody>
-                        {% for x in repo_names %}
-                            <tr>
-                                <td class="mono">{{ x }}</td>
-                                <td><a class="btn btn-md btn-secondary"
-                                       href="{{ url_for('metrics.repo_details', repo_name=x) }}">details</a></td>
-                            </tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                    {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
-        <div class="tab-pane" id="punchcard">
-            <div class="row">
-                <hr>
-                <div class="container">
-                    <h2>Punchcard</h2>
-                    <hr>
-                    <div class="container">
-                        <div class="well">
-                            <div id="graph-wrapper">
-                                <div id="graph"></div>
-                            </div>
-                        </div>
-                    </div>
+        <div class="tab-pane" id="punchcard" role="tabpanel" aria-labelledby="punchcard-tab">
+            <div class="card metrics-punchcard">
+                <div id="graph-wrapper">
+                    <div id="graph"></div>
                 </div>
             </div>
         </div>
     </div>
-    <hr>
 {% endblock %}
 {% block scripts %}
     {% assets "metrics_js" %}
