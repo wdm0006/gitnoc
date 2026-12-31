@@ -7,6 +7,10 @@ from gitnoc.services.settings import parse_project_dir
 __author__ = 'willmcginnis'
 
 
+class ActionForm(FlaskForm):
+    """Carries only a CSRF token, for buttons that change state."""
+
+
 class ProfileForm(FlaskForm):
     profile = SelectField('Profile')
 

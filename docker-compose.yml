@@ -6,9 +6,10 @@ services:
     environment:
       GITNOC_REDIS_HOST: redis
       GITNOC_SECRET_KEY: ${GITNOC_SECRET_KEY:?set a secret}
+      GITNOC_TRUSTED_HOSTS: ${GITNOC_TRUSTED_HOSTS:-localhost,127.0.0.1}
     command: python manage.py server-prod
     ports:
-    - "5050:5050"
+    - "127.0.0.1:5050:5050"
     volumes:
     - .:/gitnoc
     depends_on:

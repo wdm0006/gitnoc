@@ -8,9 +8,10 @@
 """
 
 from gitnoc.services import settings as settings_services
-from gitnoc.forms.public import SettingsForm, ProfileForm, CreateProfileForm
+from gitnoc.forms.public import ActionForm, SettingsForm, ProfileForm, CreateProfileForm
 from gitnoc.utils import render_wrapper
-from flask import Blueprint, request, redirect, url_for
+from flask import Blueprint, abort, request, redirect, url_for
+from urllib.parse import urljoin, urlsplit
 
 __author__ = 'willmcginnis'
 
@@ -19,7 +20,7 @@ blueprint = Blueprint('admin', __name__, static_folder="../static")
 
 @blueprint.route('/settings', methods=["GET", "POST"])
 def settings():
-    form = SettingsForm(request.form, meta={'csrf': False})
+    form = SettingsForm(request.form)
     if form.validate_on_submit():
         settings_services.update_profile(form.project_directory.data, form.extensions.data, form.ignore_dir.data, form.branch.data)
 
@@ -78,13 +79,18 @@ def profile():
     return render_wrapper('public/profile.html', create_form=create_form, select_form=select_form)
 
 
-def redirect_url(default='index'):
-    return request.args.get('next') or \
-           request.referrer or \
-           url_for(default)
+def redirect_url(default='metrics.metrics'):
+    for target in (request.args.get('next'), request.referrer):
+        if target:
+            url = urljoin(request.host_url, target)
+            if urlsplit(url)[:2] == urlsplit(request.host_url)[:2]:
+                return url
+    return url_for(default)
 
 
-@blueprint.route('/ignore_file/<path:file_name>/', methods=["GET", "POST"])
+@blueprint.route('/ignore_file/<path:file_name>/', methods=["POST"])
 def ignore_file(file_name):
+    if not ActionForm().validate_on_submit():
+        abort(400)
     settings_services.ignore_file(file_name)
     return redirect(redirect_url())

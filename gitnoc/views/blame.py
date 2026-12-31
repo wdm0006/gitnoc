@@ -7,9 +7,10 @@
 
 """
 
-from flask import Blueprint, redirect, url_for
+from flask import Blueprint, abort, redirect, url_for
 import json
 
+from gitnoc.forms.public import ActionForm
 from gitnoc.services.artifact_paths import cumulative_blame_artifact_path
 from gitnoc.services.cumulative_blame import cumulative_blame
 from gitnoc.services.settings import get_settings
@@ -22,7 +23,7 @@ blueprint = Blueprint('blame', __name__, static_folder="../static")
 
 @blueprint.route('/blame', methods=["GET"])
 def blame():
-    return render_wrapper('public/blame.html')
+    return render_wrapper('public/blame.html', form=ActionForm())
 
 
 @blueprint.route('/cumulative_author_blame_data', methods=['GET'])
@@ -34,8 +35,10 @@ def cumulative_author_blame_data():
         return '{}'
 
 
-@blueprint.route('/cumulative_author_blame', methods=['GET'])
+@blueprint.route('/cumulative_author_blame', methods=['POST'])
 def cumulative_author_blame():
+    if not ActionForm().validate_on_submit():
+        abort(400)
     from gitnoc.app import q
     if q is not None:
         q.enqueue(cumulative_blame, 'committer', 'cumulative_author_blame.json', job_timeout=60000)
@@ -54,8 +57,10 @@ def cumulative_project_blame_data():
         return '{}'
 
 
-@blueprint.route('/cumulative_project_blame', methods=['GET'])
+@blueprint.route('/cumulative_project_blame', methods=['POST'])
 def cumulative_project_blame():
+    if not ActionForm().validate_on_submit():
+        abort(400)
     from gitnoc.app import q
     if q is not None:
         q.enqueue(cumulative_blame, 'project', 'cumulative_project_blame.json', job_timeout=60000)

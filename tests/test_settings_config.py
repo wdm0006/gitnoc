@@ -77,3 +77,31 @@ def test_development_generates_temporary_keys(monkeypatch, caplog, value):
     assert all('GITNOC_SECRET_KEY' in record.message for record in caplog.records)
     assert first.SECRET_KEY not in caplog.text
     assert second.SECRET_KEY not in caplog.text
+
+
+@pytest.mark.parametrize('name, config', CONFIGS)
+def test_requests_for_other_hosts_are_rejected(monkeypatch, name, config):
+    from flask import Flask
+
+    monkeypatch.setenv('GITNOC_SECRET_KEY', 'test-secret')
+
+    def status(host):
+        app = Flask(__name__)
+        app.add_url_rule('/', 'home', lambda: 'ok')
+        app.config.from_object(config())
+        return app.test_client().get('/', headers={'Host': host}).status_code
+
+    monkeypatch.delenv('GITNOC_TRUSTED_HOSTS', raising=False)
+    assert [status(h) for h in ('localhost:5050', '127.0.0.1:5050', 'rebind.example:5050')] == [200, 200, 400]
+    monkeypatch.setenv('GITNOC_TRUSTED_HOSTS', 'gitnoc.internal, localhost')
+    assert [status(h) for h in ('gitnoc.internal', 'localhost', '127.0.0.1')] == [200, 200, 400]
+
+
+def test_compose_publishes_the_port_on_loopback_only():
+    import os
+    import re
+
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'docker-compose.yml')
+    with open(path) as f:
+        ports = re.findall(r'^\s*-\s*"([\d.:]+)"$', f.read(), flags=re.M)
+    assert ports == ['127.0.0.1:5050:5050']

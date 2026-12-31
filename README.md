@@ -60,6 +60,11 @@ variable there too if sessions should survive restarts.
 
 Then open http://localhost:5050.
 
+GitNOC has no login, so Compose publishes the port on `127.0.0.1` only and the
+app answers only requests addressed to `localhost` or `127.0.0.1`. To serve it
+under another name, put an authenticating proxy in front and list the hostnames
+in `GITNOC_TRUSTED_HOSTS` (comma separated).
+
 This won't have access to the local file system, so will only work with
 remote git repos. Future work is around making that process nicer, with
 things like rsa-key integration and the like.

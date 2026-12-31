@@ -8,6 +8,7 @@
 """
 
 from gitnoc.services.metrics import *
+from gitnoc.forms.public import ActionForm
 from gitnoc.utils import render_wrapper
 from flask import Blueprint, jsonify
 
@@ -38,4 +39,4 @@ def punchchard_data():
 @blueprint.route('/repo_details/<repo_name>/', methods=["GET"])
 def repo_details(repo_name):
     file_details = get_repo_details(repo_name)
-    return render_wrapper('public/repo_detail.html', repo_name=repo_name, file_details=file_details)
+    return render_wrapper('public/repo_detail.html', repo_name=repo_name, file_details=file_details, form=ActionForm())

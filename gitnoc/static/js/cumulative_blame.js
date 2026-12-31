@@ -1,3 +1,18 @@
+var escape_html = function (text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+};
+
+var escape_tooltip_keys = function (chart) {
+  var tooltip = chart.interactiveLayer.tooltip;
+  var set_data = tooltip.data;
+  tooltip.data = function (data) {
+    if (data && data.series) {
+      data.series.forEach(function (series) { series.key = escape_html(series.key); });
+    }
+    return set_data.apply(tooltip, arguments);
+  };
+};
+
 var toggle_empty_hint = function (hint_id, data) {
   var empty = !data || (Array.isArray(data) ? data.length === 0 : Object.keys(data).length === 0);
   document.getElementById(hint_id).style.display = empty ? 'block' : 'none';
@@ -15,6 +30,7 @@ var cumulative_author_blame = function (cab_data) {
                       .rightAlignYAxis(true)
                       .showControls(true)
                       .clipEdge(true);
+    escape_tooltip_keys(cab_chart);
     cab_chart.xAxis
         .tickFormat(function(d) {
           return d3.time.format('%x')(new Date(d))
@@ -38,6 +54,7 @@ var cumulative_project_blame = function (cpb_data) {
                       .rightAlignYAxis(true)
                       .showControls(true)
                       .clipEdge(true);
+    escape_tooltip_keys(cpb_chart);
     cpb_chart.xAxis
         .tickFormat(function(d) {
           return d3.time.format('%x')(new Date(d))
