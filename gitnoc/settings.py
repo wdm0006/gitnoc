@@ -8,6 +8,8 @@ __author__ = 'willmcginnis'
 class Config(object):
     def __init__(self):
         self.SECRET_KEY = os.environ.get('GITNOC_SECRET_KEY')
+        trusted_hosts = os.environ.get('GITNOC_TRUSTED_HOSTS') or 'localhost,127.0.0.1'
+        self.TRUSTED_HOSTS = [host.strip() for host in trusted_hosts.split(',') if host.strip()]
 
     APP_DIR = os.path.abspath(os.path.dirname(__file__))  # This directory
     PROJECT_ROOT = os.path.abspath(os.path.join(APP_DIR, os.pardir))

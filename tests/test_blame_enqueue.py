@@ -11,6 +11,7 @@ import sys
 import pytest
 
 flask = pytest.importorskip("flask")
+pytest.importorskip("flask_wtf")
 
 from gitnoc.views import blame as blame_view  # noqa: E402
 
@@ -29,6 +30,8 @@ class QueueRecorder:
 @pytest.fixture
 def app():
     application = flask.Flask(__name__, static_folder=None)
+    application.secret_key = 'test'
+    application.config['WTF_CSRF_ENABLED'] = False
     application.register_blueprint(blame_view.blueprint)
     return application
 
@@ -45,7 +48,7 @@ def queue(monkeypatch):
     ('/cumulative_project_blame', 'project', 'cumulative_project_blame.json'),
 ])
 def test_refresh_enqueues_with_job_timeout(app, queue, url, by, file_stub):
-    response = app.test_client().get(url)
+    response = app.test_client().post(url)
 
     assert response.status_code == 302
     assert len(queue.calls) == 1
@@ -59,7 +62,15 @@ def test_refresh_enqueues_with_job_timeout(app, queue, url, by, file_stub):
 @pytest.mark.parametrize("url", ['/cumulative_author_blame', '/cumulative_project_blame'])
 def test_no_job_argument_leaks_into_the_worker_call(app, queue, url):
     """Anything but ``job_timeout`` is forwarded to ``cumulative_blame`` itself."""
-    app.test_client().get(url)
+    app.test_client().post(url)
 
     _, _, kwargs = queue.calls[0]
     assert 'timeout' not in kwargs
+
+
+@pytest.mark.parametrize("url", ['/cumulative_author_blame', '/cumulative_project_blame'])
+def test_refresh_needs_a_post_with_a_csrf_token(app, queue, url):
+    app.config['WTF_CSRF_ENABLED'] = True
+    assert app.test_client().get(url).status_code == 405
+    assert app.test_client().post(url).status_code == 400
+    assert queue.calls == []

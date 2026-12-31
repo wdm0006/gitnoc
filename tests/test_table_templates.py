@@ -83,7 +83,7 @@ def test_populated_leaderboard_has_no_empty_state():
 
 def test_repo_detail_lists_files_not_committers():
     html = _render(
-        'repo_detail.html', repo_name='api',
+        'repo_detail.html', repo_name='api', form={},
         file_details=[{'file_name': 'a/b.py', 'loc': 3, 'owner': 'alice', 'extension': 'py'}])
     assert 'Top Committers' not in html
     assert '<h3>Files</h3>' in html

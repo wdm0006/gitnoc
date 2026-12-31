@@ -22,7 +22,12 @@
                 <td class="num">{{ x.loc }}</td>
                 <td>{{ x.owner }}</td>
                 <td>{{ x.extension }}</td>
-                <td><a class="btn btn-md btn-danger-outline" href="{{ url_for('admin.ignore_file', file_name=x.file_name) }}" onclick="return confirm('Are you sure?')">Ignore</a></td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin.ignore_file', file_name=x.file_name) }}" onsubmit="return confirm('Are you sure?')">
+                        {{ form.csrf_token }}
+                        <button type="submit" class="btn btn-md btn-danger-outline">Ignore</button>
+                    </form>
+                </td>
             </tr>
             {% endfor %}
           </tbody>

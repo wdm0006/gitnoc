@@ -5,6 +5,6 @@
 # and the form layer (Flask-WTF / WTForms) so the /settings POST is exercised
 # against the real validation path rather than a stub.
 pytest>=7.0
-Flask
+Flask>=3.1.3
 Flask-WTF>=1.2
 WTForms>=3.1
